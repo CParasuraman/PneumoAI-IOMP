@@ -1,0 +1,160 @@
+╔══════════════════════════════════════════════════════════════════╗
+║         PneumoAI — Complete Setup & Training Guide             ║
+╚══════════════════════════════════════════════════════════════════╝
+
+Your project folder should look like this BEFORE starting:
+
+  New folder/
+  ├── main.py
+  ├── model_train.py
+  ├── requirements.txt
+  └── index.html
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 1 — Install all dependencies
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Open VS Code terminal (Ctrl + `) and run:
+
+  pip install fastapi uvicorn[standard] python-multipart aiofiles Pillow numpy opencv-python tensorflow scikit-learn matplotlib seaborn
+
+This takes 3-5 minutes. TensorFlow alone is ~600 MB.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 2 — Download the dataset
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Go to: https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia
+2. Sign in to Kaggle (free account)
+3. Click the Download button — you get "archive.zip" (~1.2 GB)
+4. Extract it inside your project folder
+
+After extracting, your folder MUST look like this:
+
+  New folder/
+  ├── main.py
+  ├── model_train.py
+  ├── requirements.txt
+  ├── index.html
+  └── data/
+      └── chest_xray/
+          ├── train/
+          │   ├── NORMAL/       ← 1341 images (.jpeg)
+          │   └── PNEUMONIA/    ← 3875 images (.jpeg)
+          ├── val/
+          │   ├── NORMAL/       ← 8 images
+          │   └── PNEUMONIA/    ← 8 images
+          └── test/
+              ├── NORMAL/       ← 234 images
+              └── PNEUMONIA/    ← 390 images
+
+  ⚠  The folder names NORMAL and PNEUMONIA must be UPPERCASE exactly.
+  ⚠  If Kaggle gives you "chest_xray/chest_xray/..." just move the
+     inner folder up so the path is data/chest_xray/train/...
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 3 — Train the model
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+In VS Code terminal:
+
+  python model_train.py
+
+What happens:
+  - Phase 1 (~10 min): Trains only the classification head
+  - Phase 2 (~20 min): Fine-tunes top-40 DenseNet layers
+  - Saves best model to: models/pneumonia_model_best.h5
+  - Saves plots to: models/training_curves.png
+                    models/confusion_matrix.png
+                    models/roc_curve.png
+
+Training time depends on your hardware:
+  CPU only    → ~2-3 hours  (slow but works)
+  GPU (NVIDIA) → ~20-30 min (recommended)
+
+You will see live output like:
+  Epoch 1/15
+  163/163 [===========] - loss: 0.4231 - accuracy: 0.8012 - auc: 0.8734
+  ...
+  Epoch 10/15
+  163/163 [===========] - loss: 0.1823 - accuracy: 0.9481 - auc: 0.9712
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 4 — Start the backend API
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+After training finishes, in VS Code terminal:
+
+  uvicorn main:app --reload --port 8000
+
+You will see:
+  INFO: Loading model from models/pneumonia_model_best.h5 ...
+  INFO: ✅  Model loaded successfully
+  INFO: Uvicorn running on http://127.0.0.1:8000
+
+Leave this terminal RUNNING.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 5 — Open the frontend
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Option A (recommended): Right-click index.html → "Open with Live Server"
+Option B: Double-click index.html to open in your browser directly
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 6 — Test it!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Upload any chest X-ray image from the test/ folder
+   (e.g. data/chest_xray/test/PNEUMONIA/person1_bacteria_1.jpeg)
+2. Click "Run Analysis"
+3. See real AI results with Grad-CAM heatmap!
+
+API docs available at: http://127.0.0.1:8000/docs
+Model info at:         http://127.0.0.1:8000/model/info
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SKIP TRAINING — Run in simulation mode immediately
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+If you just want to see the app working right now without training:
+
+  uvicorn main:app --reload --port 8000
+
+The API will detect that no model file exists and run in
+SIMULATION mode automatically. Results are not clinically
+meaningful but the full UI works.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  TROUBLESHOOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem: "No module named tensorflow"
+Fix:     pip install tensorflow
+
+Problem: "Dataset folders not found"
+Fix:     Make sure data/chest_xray/train/NORMAL exists
+         Check UPPERCASE folder names
+
+Problem: Training is very slow
+Fix:     Normal on CPU. Install CUDA + cuDNN for GPU acceleration
+         Or reduce BATCH_SIZE to 16 in model_train.py
+
+Problem: "Out of memory" during training
+Fix:     Reduce BATCH_SIZE to 16 or even 8 in model_train.py
+
+Problem: Port 8000 already in use
+Fix:     uvicorn main:app --reload --port 8001
+         Then change API_BASE in index.html to http://localhost:8001
+
+Problem: CORS error in browser
+Fix:     Make sure backend is running on port 8000
+         Try opening index.html with Live Server extension
