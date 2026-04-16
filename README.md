@@ -1,6 +1,20 @@
-# 🫁 PneumoAI — Chest X-Ray Pneumonia Detection
+<table>
+<tr>
+<td>
 
-AI-powered pneumonia detection from chest X-rays using deep learning (DenseNet-121), FastAPI backend.
+# 🫁 PneumoAI  
+### Chest X-Ray Pneumonia Detection
+
+AI-powered pneumonia detection using DenseNet-121 + FastAPI.
+
+</td>
+<td>
+
+<img src="images/frontend.png" width="300"/>
+
+</td>
+</tr>
+</table>
 
 ---
 
